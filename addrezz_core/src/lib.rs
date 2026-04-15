@@ -19,6 +19,9 @@ mod userinfo;
 #[cfg(any(feature = "url", feature = "http", feature = "reqwest"))]
 mod convert;
 
+#[cfg(feature = "resolve")]
+mod resolve;
+
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
 pub use host::Host;
