@@ -9,7 +9,7 @@ pub use addrezz_core::{Addr, Host, HostError, ParseError, ParseOptions, Scheme, 
 pub use addrezz_core::{addr, try_addr};
 
 #[cfg(feature = "macros")]
-pub use addrezz_macros::{addr as addr_proc, addrs};
+pub use addrezz_macros::{addrezz, addrezz_vec};
 
 #[cfg(test)]
 mod tests {

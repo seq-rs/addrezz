@@ -1,7 +1,9 @@
 //! Proc macros for addrezz.
 //!
-//! The [`addr!`] macro parses addresses at compile time and reports errors
-//! with source spans.
+//! The [`addrezz!`] macro parses addresses at compile time and reports errors
+//! at the call site. The name is deliberately distinct from the runtime
+//! `addr!` declarative macro in `addrezz_core` to make it obvious at the
+//! call site which flavour is in use.
 
 use proc_macro::TokenStream;
 use quote::quote;
@@ -13,11 +15,11 @@ use addrezz_core::{Addr, Host, ParseError, Scheme, Userinfo};
 /// Two input forms are accepted:
 ///
 /// ```ignore
-/// addr!("ssh://git@gitlab.com/racheedevel/addrezz");
-/// addr! { ssh://git@gitlab.com/racheedevel/addrezz }
+/// addrezz!("ssh://git@gitlab.com/racheedevel/addrezz");
+/// addrezz! { ssh://git@gitlab.com/racheedevel/addrezz }
 /// ```
 #[proc_macro]
-pub fn addr(input: TokenStream) -> TokenStream {
+pub fn addrezz(input: TokenStream) -> TokenStream {
     let raw = extract_input(input);
     match Addr::parse(&raw) {
         Ok(a) => emit_addr(&a),
@@ -28,7 +30,7 @@ pub fn addr(input: TokenStream) -> TokenStream {
 /// Parse multiple addresses. Accepts a comma- or semicolon-separated list.
 /// Returns `[Addr; N]`.
 #[proc_macro]
-pub fn addrs(input: TokenStream) -> TokenStream {
+pub fn addrezz_vec(input: TokenStream) -> TokenStream {
     let raw = TokenStream::to_string(&input);
     let parts: Vec<&str> = if raw.contains(';') {
         raw.split(';').collect()
@@ -45,7 +47,7 @@ pub fn addrs(input: TokenStream) -> TokenStream {
         match Addr::parse(&cleaned) {
             Ok(a) => out.push(emit_addr_expr(&a)),
             Err(e) => {
-                let msg = format!("addrs!: failed to parse {cleaned:?}: {e}");
+                let msg = format!("addrezz_vec!: failed to parse {cleaned:?}: {e}");
                 return quote!(compile_error!(#msg)).into();
             }
         }
@@ -79,7 +81,7 @@ fn clean_tokens(s: &str) -> String {
 }
 
 fn emit_error(raw: &str, err: ParseError) -> TokenStream {
-    let msg = format!("addr!: failed to parse {raw:?}: {err}");
+    let msg = format!("addrezz!: failed to parse {raw:?}: {err}");
     quote!(compile_error!(#msg)).into()
 }
 
