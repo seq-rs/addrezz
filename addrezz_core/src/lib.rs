@@ -22,6 +22,9 @@ mod convert;
 #[cfg(feature = "resolve")]
 mod resolve;
 
+#[cfg(feature = "arbitrary")]
+mod arbitrary_impl;
+
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
 pub use host::Host;
