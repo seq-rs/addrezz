@@ -25,6 +25,9 @@ mod resolve;
 #[cfg(feature = "arbitrary")]
 mod arbitrary_impl;
 
+#[cfg(feature = "proptest")]
+mod proptest_impl;
+
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
 pub use host::Host;
