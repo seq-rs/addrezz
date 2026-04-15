@@ -28,6 +28,9 @@ mod arbitrary_impl;
 #[cfg(feature = "proptest")]
 mod proptest_impl;
 
+#[cfg(feature = "sqlx")]
+mod sqlx_impl;
+
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
 pub use host::Host;
