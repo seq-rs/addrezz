@@ -39,6 +39,17 @@ impl Addr {
         self.host.is_local()
     }
 
+    /// Serialize the value suitable for an HTTP `Host` request header
+    /// (RFC 7230 §5.4). The port is elided when it matches the scheme
+    /// default.
+    pub fn host_header_string(&self) -> String {
+        let host = self.host.to_string();
+        match self.port {
+            Some(p) if Some(p) != self.scheme.default_port() => format!("{host}:{p}"),
+            _ => host,
+        }
+    }
+
     /// Serialize only the scheme + authority (no path/query/fragment).
     pub fn base_url(&self) -> String {
         let mut s = String::with_capacity(32);
@@ -166,5 +177,17 @@ mod tests {
     #[test]
     fn empty_input_errors() {
         assert!(matches!(Addr::parse("  "), Err(ParseError::Empty)));
+    }
+
+    #[test]
+    fn host_header_elides_default_port() {
+        let a = Addr::parse("https://example.com:443/foo").unwrap();
+        assert_eq!(a.host_header_string(), "example.com");
+    }
+
+    #[test]
+    fn host_header_keeps_nondefault_port() {
+        let a = Addr::parse("https://example.com:8443/foo").unwrap();
+        assert_eq!(a.host_header_string(), "example.com:8443");
     }
 }
