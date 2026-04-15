@@ -8,3 +8,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 thiserror = "2"
+
+[features]
+default = []
+redact = []
