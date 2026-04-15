@@ -1,0 +1,12 @@
+[package]
+name = "addrezz_macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Proc macros for addrezz"
+license = "MIT OR Apache-2.0"
+
+[lib]
+proc-macro = true
+
+[dependencies]
