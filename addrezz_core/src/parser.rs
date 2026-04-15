@@ -1,0 +1,96 @@
+use crate::{Addr, Host, ParseError, ParseOptions, Scheme, Userinfo};
+
+pub(crate) fn parse(input: &str, opts: &ParseOptions) -> Result<Addr, ParseError> {
+    let input = input.trim();
+    if input.is_empty() {
+        return Err(ParseError::Empty);
+    }
+
+    // Try as-is first.
+    if let Ok(url) = url::Url::parse(input) {
+        if is_plausible_url(&url) {
+            return from_url(url, opts);
+        }
+    }
+
+    // SCP-like: `[user@]host:path` with non-numeric path.
+    if opts.allow_scp_like {
+        if let Some(rewritten) = scp_to_ssh(input) {
+            if let Ok(url) = url::Url::parse(&rewritten) {
+                return from_url(url, opts);
+            }
+        }
+    }
+
+    // Scheme-less: prepend the default scheme.
+    let prepended = format!("{}://{}", opts.default_scheme.as_str(), input);
+    let url = url::Url::parse(&prepended).map_err(|e| ParseError::Invalid(e.to_string()))?;
+    from_url(url, opts)
+}
+
+fn is_plausible_url(url: &url::Url) -> bool {
+    // `gitlab.com:443` parses as scheme=gitlab.com, path=443 — bogus.
+    // Registered scheme syntax permits `.` but no real scheme uses it.
+    !url.scheme().contains('.') && !url.scheme().is_empty()
+}
+
+/// Convert `git@host.com:path/to/repo` to `ssh://git@host.com/path/to/repo`.
+/// Returns None if the input doesn't match the SCP shape.
+fn scp_to_ssh(s: &str) -> Option<String> {
+    if s.contains("://") {
+        return None;
+    }
+    let at = s.find('@')?;
+    let (user, rest) = (&s[..at], &s[at + 1..]);
+    if user.is_empty() {
+        return None;
+    }
+    let colon = rest.find(':')?;
+    let (host, path) = (&rest[..colon], &rest[colon + 1..]);
+    if host.is_empty() {
+        return None;
+    }
+    // If the "path" is an integer port, it's not SCP form.
+    if !path.is_empty() && path.chars().all(|c| c.is_ascii_digit()) && path.parse::<u16>().is_ok() {
+        return None;
+    }
+    Some(format!("ssh://{user}@{host}/{path}"))
+}
+
+fn from_url(url: url::Url, opts: &ParseOptions) -> Result<Addr, ParseError> {
+    let scheme = Scheme::parse(url.scheme());
+
+    let userinfo = if !url.username().is_empty() || url.password().is_some() {
+        Some(Userinfo {
+            username: percent_decode(url.username()),
+            password: url.password().map(percent_decode),
+        })
+    } else {
+        None
+    };
+
+    let host = match url.host() {
+        Some(url::Host::Domain(d)) => Host::Domain(d.to_string()),
+        Some(url::Host::Ipv4(ip)) => Host::Ipv4(ip),
+        Some(url::Host::Ipv6(ip)) => Host::Ipv6(ip),
+        None if opts.require_host => return Err(ParseError::MissingHost),
+        // Schemes like `mailto:` / `file:` / `tel:` have no authority.
+        None => Host::Domain(String::new()),
+    };
+
+    Ok(Addr {
+        scheme,
+        userinfo,
+        host,
+        port: url.port(),
+        path: url.path().to_string(),
+        query: url.query().map(str::to_string),
+        fragment: url.fragment().map(str::to_string),
+    })
+}
+
+fn percent_decode(s: &str) -> String {
+    percent_encoding::percent_decode_str(s)
+        .decode_utf8_lossy()
+        .into_owned()
+}

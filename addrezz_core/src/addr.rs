@@ -1,0 +1,170 @@
+use core::fmt;
+
+use crate::{Host, ParseError, ParseOptions, Scheme, Userinfo, parser};
+
+/// A parsed, normalized address.
+///
+/// Covers the full RFC 3986 URI shape: every supported input (URL, FQDN,
+/// IP, IPv6, SSH/SCP-style) is normalized into this struct.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct Addr {
+    pub scheme: Scheme,
+    pub userinfo: Option<Userinfo>,
+    pub host: Host,
+    pub port: Option<u16>,
+    pub path: String,
+    pub query: Option<String>,
+    pub fragment: Option<String>,
+}
+
+impl Addr {
+    /// Parse with default options.
+    pub fn parse(input: &str) -> Result<Self, ParseError> {
+        parser::parse(input, &ParseOptions::default())
+    }
+
+    /// Parse with explicit options.
+    pub fn parse_with(input: &str, opts: &ParseOptions) -> Result<Self, ParseError> {
+        parser::parse(input, opts)
+    }
+
+    /// Return the port, falling back to the scheme's IANA default.
+    pub fn effective_port(&self) -> Option<u16> {
+        self.port.or_else(|| self.scheme.default_port())
+    }
+
+    /// True if the host component is a loopback or private-network address.
+    pub fn is_local(&self) -> bool {
+        self.host.is_local()
+    }
+
+    /// Serialize only the scheme + authority (no path/query/fragment).
+    pub fn base_url(&self) -> String {
+        let mut s = String::with_capacity(32);
+        s.push_str(self.scheme.as_str());
+        s.push_str("://");
+        if let Some(ui) = &self.userinfo {
+            s.push_str(&ui.to_string());
+            s.push('@');
+        }
+        s.push_str(&self.host.to_string());
+        if let Some(p) = self.port {
+            s.push(':');
+            s.push_str(&p.to_string());
+        }
+        s
+    }
+}
+
+impl fmt::Display for Addr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.base_url())?;
+        f.write_str(&self.path)?;
+        if let Some(q) = &self.query {
+            f.write_str("?")?;
+            f.write_str(q)?;
+        }
+        if let Some(fr) = &self.fragment {
+            f.write_str("#")?;
+            f.write_str(fr)?;
+        }
+        Ok(())
+    }
+}
+
+impl core::str::FromStr for Addr {
+    type Err = ParseError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
+    }
+}
+
+impl TryFrom<&str> for Addr {
+    type Error = ParseError;
+    fn try_from(s: &str) -> Result<Self, Self::Error> {
+        Self::parse(s)
+    }
+}
+
+impl TryFrom<String> for Addr {
+    type Error = ParseError;
+    fn try_from(s: String) -> Result<Self, Self::Error> {
+        Self::parse(&s)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_plain_https() {
+        let a = Addr::parse("https://gitlab.com/").unwrap();
+        assert_eq!(a.scheme, Scheme::Https);
+        assert!(matches!(a.host, Host::Domain(ref d) if d == "gitlab.com"));
+    }
+
+    #[test]
+    fn scheme_less_defaults_to_https() {
+        let a = Addr::parse("gitlab.com").unwrap();
+        assert_eq!(a.scheme, Scheme::Https);
+    }
+
+    #[test]
+    fn host_and_port_without_scheme() {
+        let a = Addr::parse("gitlab.com:443").unwrap();
+        assert_eq!(a.scheme, Scheme::Https);
+        // url::Url normalizes default ports away; effective_port recovers them.
+        assert_eq!(a.effective_port(), Some(443));
+    }
+
+    #[test]
+    fn host_and_nondefault_port() {
+        let a = Addr::parse("gitlab.com:8443").unwrap();
+        assert_eq!(a.scheme, Scheme::Https);
+        assert_eq!(a.port, Some(8443));
+    }
+
+    #[test]
+    fn scp_form_parses_as_ssh() {
+        let a = Addr::parse("git@gitlab.com:racheedevel/addrezz").unwrap();
+        assert_eq!(a.scheme, Scheme::Ssh);
+        assert_eq!(a.userinfo.as_ref().unwrap().username, "git");
+        assert!(matches!(a.host, Host::Domain(ref d) if d == "gitlab.com"));
+        assert_eq!(a.path, "/racheedevel/addrezz");
+    }
+
+    #[test]
+    fn ssh_full_form() {
+        let a = Addr::parse("ssh://git@gitlab.com/racheedevel/addrezz").unwrap();
+        assert_eq!(a.scheme, Scheme::Ssh);
+        assert_eq!(a.effective_port(), Some(22));
+    }
+
+    #[test]
+    fn ipv4_literal() {
+        let a = Addr::parse("http://127.0.0.1:8080/foo").unwrap();
+        assert!(matches!(a.host, Host::Ipv4(_)));
+        assert!(a.is_local());
+    }
+
+    #[test]
+    fn ipv6_literal() {
+        let a = Addr::parse("https://[::1]:9200").unwrap();
+        assert!(matches!(a.host, Host::Ipv6(_)));
+        assert!(a.is_local());
+    }
+
+    #[test]
+    fn effective_port_falls_back_to_default() {
+        let a = Addr::parse("https://example.com").unwrap();
+        assert_eq!(a.port, None);
+        assert_eq!(a.effective_port(), Some(443));
+    }
+
+    #[test]
+    fn empty_input_errors() {
+        assert!(matches!(Addr::parse("  "), Err(ParseError::Empty)));
+    }
+}

@@ -7,7 +7,9 @@ description = "Core types and parser for addrezz"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+url = "2"
 thiserror = "2"
+percent-encoding = "2"
 
 [features]
 default = []
