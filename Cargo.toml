@@ -16,4 +16,25 @@ edition = "2024"
 rust-version = "1.85"
 
 [dependencies]
-addrezz_core = { path = "addrezz_core", version = "=0.1.0" }
+addrezz_core = { path = "addrezz_core", version = "=0.1.0", default-features = false }
+addrezz_macros = { path = "addrezz_macros", version = "=0.1.0", optional = true }
+
+[features]
+default = ["default_https", "macros", "redact"]
+
+# Runtime default scheme for scheme-less inputs. Mutually exclusive.
+default_https = ["addrezz_core/default_https"]
+default_http = ["addrezz_core/default_http"]
+
+# Extras
+macros = ["dep:addrezz_macros"]
+serde = ["addrezz_core/serde"]
+url = ["addrezz_core/url"]
+http = ["addrezz_core/http"]
+reqwest = ["addrezz_core/reqwest", "http"]
+idna = ["addrezz_core/idna"]
+redact = ["addrezz_core/redact"]
+schemars = ["addrezz_core/schemars"]
+sqlx = ["addrezz_core/sqlx"]
+arbitrary = ["addrezz_core/arbitrary"]
+proptest = ["addrezz_core/proptest"]
