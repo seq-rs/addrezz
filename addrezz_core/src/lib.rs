@@ -1,3 +1,9 @@
+//! Core types and parser for addrezz.
+//!
+//! See the `addrezz` facade crate for the full public API.
+
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
 #[cfg(all(feature = "default_https", feature = "default_http"))]
 compile_error!("features `default_https` and `default_http` are mutually exclusive");
 
@@ -9,6 +15,9 @@ mod options;
 mod parser;
 mod scheme;
 mod userinfo;
+
+#[cfg(any(feature = "url", feature = "http", feature = "reqwest"))]
+mod convert;
 
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
