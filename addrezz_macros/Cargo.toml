@@ -10,3 +10,7 @@ license = "MIT OR Apache-2.0"
 proc-macro = true
 
 [dependencies]
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"
+addrezz_core = { path = "../addrezz_core", version = "=0.1.0", default-features = false }
