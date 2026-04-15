@@ -4,6 +4,7 @@ compile_error!("features `default_https` and `default_http` are mutually exclusi
 mod addr;
 mod error;
 mod host;
+mod macros;
 mod options;
 mod parser;
 mod scheme;
