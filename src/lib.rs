@@ -11,6 +11,9 @@ pub use addrezz_core::{addr, try_addr};
 #[cfg(feature = "macros")]
 pub use addrezz_macros::{addrezz, addrezz_vec};
 
+#[cfg(feature = "whois")]
+pub use addrezz_core::{WhoisError, WhoisResponse};
+
 #[cfg(test)]
 mod tests {
     use super::*;

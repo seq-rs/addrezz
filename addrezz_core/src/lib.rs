@@ -31,6 +31,12 @@ mod proptest_impl;
 #[cfg(feature = "sqlx")]
 mod sqlx_impl;
 
+#[cfg(feature = "whois")]
+mod whois_impl;
+
+#[cfg(feature = "whois")]
+pub use whois_impl::{WhoisError, WhoisResponse};
+
 pub use addr::Addr;
 pub use error::{HostError, ParseError};
 pub use host::Host;
