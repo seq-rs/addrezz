@@ -11,4 +11,8 @@ thiserror = "2"
 
 [features]
 default = []
+
+default_https = []
+default_http = []
+
 redact = []
