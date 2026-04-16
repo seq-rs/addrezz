@@ -24,8 +24,11 @@ fn scheme_strategy() -> impl Strategy<Value = Scheme> {
     ])
 }
 
+// Letter-leading labels ensure the result is accepted as a domain by
+// `url::Url` — which rejects some all-numeric or numeric-leading labels
+// because they ambiguate with IPv4 literals.
 fn label_strategy() -> impl Strategy<Value = String> {
-    "[a-z0-9]{1,12}".prop_map(|s| s.to_string())
+    "[a-z][a-z0-9]{0,11}".prop_map(|s| s.to_string())
 }
 
 fn domain_strategy() -> impl Strategy<Value = String> {
@@ -86,6 +89,34 @@ mod tests {
         #[test]
         fn display_is_nonempty(a in any::<Addr>()) {
             prop_assert!(!a.to_string().is_empty());
+        }
+
+        /// Display output must parse back to an `Addr`, and the second
+        /// serialization must match the first — i.e. Display is a
+        /// fixed point of `parse ∘ to_string`.
+        #[test]
+        fn display_parse_is_fixed_point(a in any::<Addr>()) {
+            let s1 = a.to_string();
+            let parsed = Addr::parse(&s1)
+                .map_err(|e| TestCaseError::fail(format!("reparse failed for {s1:?}: {e}")))?;
+            let s2 = parsed.to_string();
+            prop_assert_eq!(s1, s2);
+        }
+
+        /// Scheme always round-trips exactly.
+        #[test]
+        fn scheme_roundtrips(a in any::<Addr>()) {
+            let parsed = Addr::parse(&a.to_string())
+                .map_err(|e| TestCaseError::fail(format!("reparse failed: {e}")))?;
+            prop_assert_eq!(a.scheme, parsed.scheme);
+        }
+
+        /// The effective port (explicit or scheme-default) is preserved.
+        #[test]
+        fn effective_port_roundtrips(a in any::<Addr>()) {
+            let parsed = Addr::parse(&a.to_string())
+                .map_err(|e| TestCaseError::fail(format!("reparse failed: {e}")))?;
+            prop_assert_eq!(a.effective_port(), parsed.effective_port());
         }
     }
 }

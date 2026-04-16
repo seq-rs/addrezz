@@ -23,7 +23,8 @@ const SCHEMES: &[Scheme] = &[
     Scheme::Mongodb,
 ];
 
-const DOMAIN_CHARS: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
+const ALPHA: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
+const ALNUM: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
 
 impl<'a> Arbitrary<'a> for Addr {
     fn arbitrary(u: &mut Unstructured<'a>) -> Result<Self> {
@@ -84,12 +85,17 @@ impl<'a> Arbitrary<'a> for Addr {
     }
 }
 
+/// Letter-leading ASCII label. Ensures `url::Url` accepts the resulting
+/// domain (it rejects labels that start with a digit because they
+/// ambiguate with IPv4 literals).
 fn arbitrary_label(u: &mut Unstructured<'_>) -> Result<String> {
     let len = u.int_in_range::<usize>(1..=12)?;
     let mut s = String::with_capacity(len);
-    for _ in 0..len {
-        let idx = u.int_in_range(0..=DOMAIN_CHARS.len() - 1)?;
-        s.push(DOMAIN_CHARS[idx] as char);
+    let first = u.int_in_range(0..=ALPHA.len() - 1)?;
+    s.push(ALPHA[first] as char);
+    for _ in 1..len {
+        let idx = u.int_in_range(0..=ALNUM.len() - 1)?;
+        s.push(ALNUM[idx] as char);
     }
     Ok(s)
 }
