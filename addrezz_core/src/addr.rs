@@ -9,12 +9,19 @@ use crate::{Host, ParseError, ParseOptions, Scheme, Userinfo, parser};
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Addr {
+    /// URI scheme (e.g. https, ssh)
     pub scheme: Scheme,
+    /// Optional username and password
     pub userinfo: Option<Userinfo>,
+    /// Domain name or IP address
     pub host: Host,
+    /// Explicit port, if present
     pub port: Option<u16>,
+    /// Path component of the URI
     pub path: String,
+    /// Query string without leading `?`
     pub query: Option<String>,
+    /// Fragment without leading `#`
     pub fragment: Option<String>,
 }
 

@@ -4,11 +4,14 @@ use core::fmt;
 #[derive(Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Userinfo {
+    /// Login username
     pub username: String,
+    /// Optional login password
     pub password: Option<String>,
 }
 
 impl Userinfo {
+    /// Create userinfo with just a username.
     pub fn new(username: impl Into<String>) -> Self {
         Self {
             username: username.into(),
@@ -16,6 +19,7 @@ impl Userinfo {
         }
     }
 
+    /// Set the password via builder pattern.
     pub fn with_password(mut self, password: impl Into<String>) -> Self {
         self.password = Some(password.into());
         self

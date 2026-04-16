@@ -7,77 +7,123 @@
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum Scheme {
-    // Web
+    /// HTTP
     Http,
+    /// HTTPS
     Https,
+    /// WebSocket
     Ws,
+    /// WebSocket Secure
     Wss,
-    // SSH / VCS
+    /// Secure Shell
     Ssh,
+    /// SSH File Transfer Protocol
     Sftp,
+    /// Git
     Git,
+    /// Git over SSH
     GitSsh,
+    /// Git over HTTPS
     GitHttps,
+    /// Git over HTTP
     GitHttp,
+    /// Subversion
     Svn,
+    /// Subversion over SSH
     SvnSsh,
-    // File transfer
+    /// File Transfer Protocol
     Ftp,
+    /// FTP over TLS
     Ftps,
-    // Local / inline
+    /// Local file access
     File,
+    /// Inline data URI
     Data,
-    // Mail
+    /// Email address
     Mailto,
+    /// Simple Mail Transfer Protocol
     Smtp,
+    /// SMTP over TLS
     Smtps,
+    /// Mail submission (port 587)
     Submission,
+    /// Internet Message Access Protocol
     Imap,
+    /// IMAP over TLS
     Imaps,
+    /// Post Office Protocol v3
     Pop3,
+    /// POP3 over TLS
     Pop3s,
-    // Directory
+    /// Lightweight Directory Access Protocol
     Ldap,
+    /// LDAP over TLS
     Ldaps,
-    // Databases
+    /// PostgreSQL
     Postgres,
+    /// MySQL
     Mysql,
+    /// MariaDB
     Mariadb,
+    /// MongoDB
     Mongodb,
+    /// MongoDB SRV record
     MongodbSrv,
+    /// Redis
     Redis,
+    /// Redis over TLS
     Rediss,
+    /// ClickHouse
     Clickhouse,
+    /// Apache Cassandra
     Cassandra,
+    /// SQLite
     Sqlite,
-    // Messaging
+    /// Advanced Message Queuing Protocol
     Amqp,
+    /// AMQP over TLS
     Amqps,
+    /// MQTT
     Mqtt,
+    /// MQTT over TLS
     Mqtts,
+    /// NATS messaging
     Nats,
+    /// Apache Kafka
     Kafka,
-    // RPC
+    /// gRPC
     Grpc,
+    /// gRPC over TLS
     Grpcs,
-    // Comms / VoIP
+    /// Session Initiation Protocol
     Sip,
+    /// SIP over TLS
     Sips,
+    /// Telephone number
     Tel,
+    /// Extensible Messaging and Presence Protocol
     Xmpp,
+    /// Internet Relay Chat
     Irc,
+    /// IRC over TLS
     Ircs,
-    // IoT / NAT
+    /// Constrained Application Protocol
     Coap,
+    /// CoAP over DTLS
     Coaps,
+    /// STUN (Session Traversal Utilities for NAT)
     Stun,
+    /// STUN over TLS
     Stuns,
+    /// TURN (Traversal Using Relays around NAT)
     Turn,
+    /// TURN over TLS
     Turns,
-    // Infra
+    /// Domain Name System
     Dns,
+    /// Network Time Protocol
     Ntp,
-    // Escape hatch
+    /// Unknown or unrecognized scheme
     Other(String),
 }
 

@@ -5,8 +5,11 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Host {
+    /// A registered domain name
     Domain(String),
+    /// An IPv4 address
     Ipv4(Ipv4Addr),
+    /// An IPv6 address
     Ipv6(Ipv6Addr),
 }
 

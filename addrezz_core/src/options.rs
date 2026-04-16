@@ -22,6 +22,7 @@ impl Default for ParseOptions {
 }
 
 impl ParseOptions {
+    /// Override the default scheme used for bare hosts.
     pub fn with_default_scheme(mut self, s: Scheme) -> Self {
         self.default_scheme = s;
         self

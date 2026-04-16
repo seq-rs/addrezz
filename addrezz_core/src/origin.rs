@@ -12,12 +12,16 @@ use crate::{Addr, Host, Scheme};
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Origin {
+    /// URI scheme
     pub scheme: Scheme,
+    /// Domain name or IP address
     pub host: Host,
+    /// Explicit port, if present
     pub port: Option<u16>,
 }
 
 impl Origin {
+    /// Return the port, falling back to the scheme's IANA default.
     pub fn effective_port(&self) -> Option<u16> {
         self.port.or_else(|| self.scheme.default_port())
     }
