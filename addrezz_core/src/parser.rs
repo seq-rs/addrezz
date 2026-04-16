@@ -6,14 +6,23 @@ pub(crate) fn parse(input: &str, opts: &ParseOptions) -> Result<Addr, ParseError
         return Err(ParseError::Empty);
     }
 
-    // Try as-is first.
+    let has_scheme_marker = input.contains("://");
+
+    // Attempt 1: parse as-is.
     if let Ok(url) = url::Url::parse(input) {
         if is_plausible_url(&url) {
             return from_url(url, opts);
         }
     }
 
-    // SCP-like: `[user@]host:path` with non-numeric path.
+    // If the input already looks like a proper URL (has "://"), don't
+    // try scheme-rewriting heuristics — that would double the scheme
+    // and produce nonsense. Report the failure instead.
+    if has_scheme_marker {
+        return Err(ParseError::Invalid(format!("could not parse URL: {input:?}")));
+    }
+
+    // Attempt 2: SCP-like `[user@]host:path` with non-numeric path.
     if opts.allow_scp_like {
         if let Some(rewritten) = scp_to_ssh(input) {
             if let Ok(url) = url::Url::parse(&rewritten) {
@@ -22,7 +31,7 @@ pub(crate) fn parse(input: &str, opts: &ParseOptions) -> Result<Addr, ParseError
         }
     }
 
-    // Scheme-less: prepend the default scheme.
+    // Attempt 3: scheme-less — prepend the default scheme.
     let prepended = format!("{}://{}", opts.default_scheme.as_str(), input);
     let url = url::Url::parse(&prepended).map_err(|e| ParseError::Invalid(e.to_string()))?;
     from_url(url, opts)
