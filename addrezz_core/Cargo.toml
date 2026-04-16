@@ -19,7 +19,7 @@ schemars = { version = "0.8", optional = true }
 sqlx = { version = "0.8", default-features = false, optional = true }
 arbitrary = { version = "1", optional = true }
 proptest = { version = "1", optional = true }
-whoizz = { path = "../../whoizz", version = "0.1.0", optional = true }
+whoizz = { version = "0.1.0", optional = true }
 hickory-resolver = { version = "0.24", optional = true }
 
 [features]

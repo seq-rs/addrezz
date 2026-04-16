@@ -1678,6 +1678,8 @@ dependencies = [
 [[package]]
 name = "whoizz"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c8c763eb20ad393e4846b1840bb3f8c083f13461bfa32e611490620fca43af4e"
 dependencies = [
  "thiserror 2.0.18",
 ]
