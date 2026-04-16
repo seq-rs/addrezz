@@ -1,24 +1,26 @@
 //! Whois lookups via the `whoizz` crate.
 //!
-//! This inherent method is gated on the `whois` feature. IP literals
-//! return an error: whois for IP blocks must go to a Regional Internet
-//! Registry (RIPE, ARIN, etc.) using a different protocol flow than
-//! TLD-registry whois, and is not yet supported.
+//! Gated on the `whois` feature. Dispatches on the host component:
+//! - [`Host::Domain`] → [`whoizz::lookup`] (TLD registry)
+//! - [`Host::Ipv4`] / [`Host::Ipv6`] → [`whoizz::lookup_ip`] (RIR)
 
 pub use whoizz::{WhoisError, WhoisResponse};
+
+use std::net::IpAddr;
 
 use crate::{Addr, Host};
 
 impl Addr {
     /// Look up whois information for this address.
     ///
-    /// Blocks on the network. Only domain hosts are supported; IP
-    /// literals return [`WhoisError::NoTld`].
+    /// Blocks on the network. Domain hosts hit the TLD registry;
+    /// IP literals hit the Regional Internet Registry that owns the
+    /// block.
     pub fn whois(&self) -> Result<WhoisResponse, WhoisError> {
         match &self.host {
             Host::Domain(d) => whoizz::lookup(d),
-            Host::Ipv4(ip) => Err(WhoisError::NoTld(ip.to_string())),
-            Host::Ipv6(ip) => Err(WhoisError::NoTld(ip.to_string())),
+            Host::Ipv4(ip) => whoizz::lookup_ip(IpAddr::V4(*ip)),
+            Host::Ipv6(ip) => whoizz::lookup_ip(IpAddr::V6(*ip)),
         }
     }
 }
