@@ -22,6 +22,9 @@ mod convert;
 #[cfg(feature = "resolve")]
 mod resolve;
 
+#[cfg(feature = "resolve_async")]
+mod resolve_async;
+
 #[cfg(feature = "arbitrary")]
 mod arbitrary_impl;
 
