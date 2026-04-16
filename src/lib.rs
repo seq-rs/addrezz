@@ -3,7 +3,7 @@
 //! This crate is a thin facade that re-exports [`addrezz_core`] and,
 //! when the `macros` feature is on, the proc macros from `addrezz_macros`.
 
-pub use addrezz_core::{Addr, Host, HostError, ParseError, ParseOptions, Scheme, Userinfo};
+pub use addrezz_core::{Addr, Host, HostError, Origin, ParseError, ParseOptions, Scheme, Userinfo};
 
 // Re-export the declarative macros from core.
 pub use addrezz_core::{addr, try_addr};
