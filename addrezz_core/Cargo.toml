@@ -22,6 +22,7 @@ arbitrary = { version = "1", optional = true }
 proptest = { version = "1", optional = true }
 whoizz = { version = "0.1.0", optional = true }
 psl = { version = "2", optional = true }
+ipnet = { version = "2", optional = true }
 hickory-resolver = { version = "0.24", optional = true }
 
 [features]
@@ -40,6 +41,7 @@ resolve = []
 resolve_async = ["dep:hickory-resolver"]
 whois = ["dep:whoizz"]
 psl = ["dep:psl"]
+ipnet = ["dep:ipnet"]
 schemars = ["dep:schemars", "serde"]
 sqlx = ["dep:sqlx"]
 arbitrary = ["dep:arbitrary"]

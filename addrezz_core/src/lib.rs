@@ -35,6 +35,9 @@ mod proptest_impl;
 #[cfg(feature = "sqlx")]
 mod sqlx_impl;
 
+#[cfg(feature = "ipnet")]
+mod cidr;
+
 #[cfg(feature = "psl")]
 mod psl_impl;
 

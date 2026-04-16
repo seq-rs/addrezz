@@ -19,6 +19,7 @@ dependencies = [
  "hickory-resolver",
  "http",
  "idna",
+ "ipnet",
  "percent-encoding",
  "proptest",
  "psl",
