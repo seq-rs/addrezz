@@ -50,6 +50,23 @@ impl Addr {
         }
     }
 
+    /// Iterate over percent-decoded path segments (the parts between
+    /// `/` delimiters). Leading and trailing empty segments are skipped.
+    pub fn path_segments(&self) -> impl Iterator<Item = std::borrow::Cow<'_, str>> {
+        self.path
+            .split('/')
+            .filter(|s| !s.is_empty())
+            .map(|s| percent_encoding::percent_decode_str(s).decode_utf8_lossy())
+    }
+
+    /// Iterate over query-string key-value pairs, decoded per
+    /// `application/x-www-form-urlencoded`.
+    ///
+    /// Returns an empty iterator when no query string is present.
+    pub fn query_pairs(&self) -> form_urlencoded::Parse<'_> {
+        form_urlencoded::parse(self.query.as_deref().unwrap_or("").as_bytes())
+    }
+
     /// Serialize only the scheme + authority (no path/query/fragment).
     pub fn base_url(&self) -> String {
         let mut s = String::with_capacity(32);
@@ -189,5 +206,27 @@ mod tests {
     fn host_header_keeps_nondefault_port() {
         let a = Addr::parse("https://example.com:8443/foo").unwrap();
         assert_eq!(a.host_header_string(), "example.com:8443");
+    }
+
+    #[test]
+    fn path_segments_decodes() {
+        let a = Addr::parse("https://example.com/foo/bar%20baz/qux").unwrap();
+        let segs: Vec<_> = a.path_segments().collect();
+        assert_eq!(segs, vec!["foo", "bar baz", "qux"]);
+    }
+
+    #[test]
+    fn query_pairs_parses() {
+        let a = Addr::parse("https://example.com/?key=val&a=b%20c").unwrap();
+        let pairs: Vec<_> = a.query_pairs().collect();
+        assert_eq!(pairs.len(), 2);
+        assert_eq!(pairs[0], ("key".into(), "val".into()));
+        assert_eq!(pairs[1], ("a".into(), "b c".into()));
+    }
+
+    #[test]
+    fn query_pairs_empty_when_no_query() {
+        let a = Addr::parse("https://example.com/").unwrap();
+        assert_eq!(a.query_pairs().count(), 0);
     }
 }

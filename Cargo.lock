@@ -15,6 +15,7 @@ name = "addrezz_core"
 version = "0.1.0"
 dependencies = [
  "arbitrary",
+ "form_urlencoded",
  "hickory-resolver",
  "http",
  "idna",
