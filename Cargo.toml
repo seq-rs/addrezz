@@ -3,7 +3,11 @@ name = "addrezz"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+repository = "https://github.com/seq-rs/addrezz"
+documentation = "https://docs.rs/addrezz/"
 description = "Generic, RFC-compliant address parsing with confident defaults"
+categories = ["network-programming", "web-programming", "data-structures"]
+keywords = ["ip", "network", "whois", "domain", "web"]
 license = "MIT OR Apache-2.0"
 
 [workspace]
