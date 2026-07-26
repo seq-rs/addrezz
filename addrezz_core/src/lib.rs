@@ -4,9 +4,6 @@
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
-#[cfg(all(feature = "default_https", feature = "default_http"))]
-compile_error!("features `default_https` and `default_http` are mutually exclusive");
-
 mod addr;
 mod error;
 mod host;
@@ -25,6 +22,8 @@ mod resolve;
 
 #[cfg(feature = "resolve_async")]
 mod resolve_async;
+#[cfg(feature = "resolve_async")]
+pub use resolve_async::{CLOUDFLARE, GOOGLE, QUAD9, ResolverConfig};
 
 #[cfg(feature = "arbitrary")]
 mod arbitrary_impl;

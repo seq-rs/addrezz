@@ -35,11 +35,7 @@ fn default_scheme_from_features() -> Scheme {
     {
         Scheme::Http
     }
-    #[cfg(all(feature = "default_https", not(feature = "default_http")))]
-    {
-        Scheme::Https
-    }
-    #[cfg(not(any(feature = "default_https", feature = "default_http")))]
+    #[cfg(not(feature = "default_http"))]
     {
         Scheme::Https
     }

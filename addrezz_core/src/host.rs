@@ -1,9 +1,13 @@
 use core::fmt;
 use std::net::{Ipv4Addr, Ipv6Addr};
 
+#[cfg(feature = "idna")]
+use crate::HostError;
+
 /// A host component: a registered domain name or an IP literal.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum Host {
     /// A registered domain name
     Domain(String),
@@ -15,8 +19,7 @@ pub enum Host {
 
 impl Host {
     /// True if the host is a loopback, link-local, RFC1918, CGNAT, or
-    /// `.localhost` / `.local` name — i.e. something unlikely to need a
-    /// publicly-valid TLS certificate.
+    /// suffixed by `.local`/`.localhost`.
     pub fn is_local(&self) -> bool {
         match self {
             Self::Domain(d) => {
@@ -31,6 +34,34 @@ impl Host {
     /// True if this host is an IP literal.
     pub fn is_ip(&self) -> bool {
         matches!(self, Self::Ipv4(_) | Self::Ipv6(_))
+    }
+}
+
+#[cfg(feature = "idna")]
+impl Host {
+
+    /// Convert host to human-readable string for display. Faulty conversions produce best-effort string,
+    /// ignoring the thrown error.
+    ///
+    /// Wire form expect the [`std::fmt::Display`] impl's punycode form, this is purely for friendly
+    /// representation.
+    pub fn to_unicode(&self) -> String {
+        match self {
+            Self::Domain(d) => idna::domain_to_unicode(d).0,
+            other => other.to_string(),
+        }
+    }
+
+    pub fn try_to_unicode(&self) -> Result<String, HostError> {
+        match self {
+            Self::Domain(d) => {
+                match idna::domain_to_unicode(d) {
+                    (u, Ok(_)) => Ok(u),
+                    (u, Err(_)) => Err(HostError::ConversionError(u.to_string())),
+                }
+            }
+            other => Ok(other.to_string()),
+        }
     }
 }
 

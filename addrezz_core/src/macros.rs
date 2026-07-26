@@ -7,7 +7,7 @@
 ///
 /// ```ignore
 /// use addrezz_core::addr;
-/// let a = addr!("https://gitlab.com/");
+/// let a = addr!("https://github.com/");
 /// ```
 #[macro_export]
 macro_rules! addr {

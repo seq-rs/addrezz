@@ -11,6 +11,7 @@ use crate::{Addr, Host, Scheme};
 /// the default port is implied.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub struct Origin {
     /// URI scheme
     pub scheme: Scheme,

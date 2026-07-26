@@ -3,6 +3,7 @@ use thiserror::Error;
 /// Errors produced when parsing an address.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum ParseError {
     /// Input string was empty or whitespace
     #[error("input is empty")]
@@ -32,6 +33,7 @@ pub enum ParseError {
 /// Errors specific to host parsing.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum HostError {
     /// Host string was empty
     #[error("empty host")]
@@ -42,4 +44,9 @@ pub enum HostError {
     /// Domain name is malformed
     #[error("malformed domain: {0}")]
     BadDomain(String),
+
+    #[cfg(feature = "idna")]
+    /// idna conversion errors
+    #[error("error converting domain '{0}'")]
+    ConversionError(String),
 }

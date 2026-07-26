@@ -8,6 +8,7 @@ use crate::{Host, ParseError, ParseOptions, Scheme, Userinfo, parser};
 /// IP, IPv6, SSH/SCP-style) is normalized into this struct.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub struct Addr {
     /// URI scheme (e.g. https, ssh)
     pub scheme: Scheme,
@@ -135,20 +136,22 @@ mod tests {
 
     #[test]
     fn parses_plain_https() {
-        let a = Addr::parse("https://gitlab.com/").unwrap();
+        let a = Addr::parse("https://github.com/").unwrap();
         assert_eq!(a.scheme, Scheme::Https);
-        assert!(matches!(a.host, Host::Domain(ref d) if d == "gitlab.com"));
+        assert!(matches!(a.host, Host::Domain(ref d) if d == "github.com"));
     }
 
     #[test]
     fn scheme_less_defaults_to_https() {
-        let a = Addr::parse("gitlab.com").unwrap();
+        let a = Addr::parse("github.com").unwrap();
+        #[cfg(not(feature = "default_http"))]
         assert_eq!(a.scheme, Scheme::Https);
     }
 
     #[test]
     fn host_and_port_without_scheme() {
-        let a = Addr::parse("gitlab.com:443").unwrap();
+        let a = Addr::parse("github.com:443").unwrap();
+        #[cfg(not(feature = "default_http"))]
         assert_eq!(a.scheme, Scheme::Https);
         // url::Url normalizes default ports away; effective_port recovers them.
         assert_eq!(a.effective_port(), Some(443));
@@ -156,23 +159,24 @@ mod tests {
 
     #[test]
     fn host_and_nondefault_port() {
-        let a = Addr::parse("gitlab.com:8443").unwrap();
+        let a = Addr::parse("github.com:8443").unwrap();
+        #[cfg(not(feature = "default_http"))]
         assert_eq!(a.scheme, Scheme::Https);
         assert_eq!(a.port, Some(8443));
     }
 
     #[test]
     fn scp_form_parses_as_ssh() {
-        let a = Addr::parse("git@gitlab.com:racheedevel/addrezz").unwrap();
+        let a = Addr::parse("git@github.com:seq-rs/addrezz").unwrap();
         assert_eq!(a.scheme, Scheme::Ssh);
         assert_eq!(a.userinfo.as_ref().unwrap().username, "git");
-        assert!(matches!(a.host, Host::Domain(ref d) if d == "gitlab.com"));
-        assert_eq!(a.path, "/racheedevel/addrezz");
+        assert!(matches!(a.host, Host::Domain(ref d) if d == "github.com"));
+        assert_eq!(a.path, "/seq-rs/addrezz");
     }
 
     #[test]
     fn ssh_full_form() {
-        let a = Addr::parse("ssh://git@gitlab.com/racheedevel/addrezz").unwrap();
+        let a = Addr::parse("ssh://git@github.com/seq-rs/addrezz").unwrap();
         assert_eq!(a.scheme, Scheme::Ssh);
         assert_eq!(a.effective_port(), Some(22));
     }
@@ -235,5 +239,13 @@ mod tests {
     fn query_pairs_empty_when_no_query() {
         let a = Addr::parse("https://example.com/").unwrap();
         assert_eq!(a.query_pairs().count(), 0);
+    }
+
+    #[test]
+    #[cfg(feature = "schemars")]
+    fn generates_schema() {
+        let schema = schemars::schema_for!(Addr);
+        let json = serde_json::to_string_pretty(&schema).unwrap();
+            assert!(json.contains("scheme"));
     }
 }

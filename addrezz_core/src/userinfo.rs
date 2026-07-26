@@ -3,6 +3,7 @@ use core::fmt;
 /// Userinfo subcomponent of the authority (RFC 3986 §3.2.1).
 #[derive(Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub struct Userinfo {
     /// Login username
     pub username: String,
