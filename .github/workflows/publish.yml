@@ -20,7 +20,7 @@ jobs:
       # - uses: rust-lang/crates-io-auth-action@v1
       #   id: auth
 
-      - run: cargo test --workspace
+      - run: cargo test --workspace --features __doctests
 
       # publish order matters: core -> derive -> facade
       # || true skips already-published versions so unchanged crates don't block the pipeline
