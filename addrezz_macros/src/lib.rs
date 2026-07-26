@@ -16,8 +16,11 @@ use addrezz_core::{Addr, Host, ParseError, Scheme, Userinfo};
 ///
 /// ```ignore
 /// addrezz!("ssh://git@gitlab.com/racheedevel/addrezz");
-/// addrezz! { ssh://git@gitlab.com/racheedevel/addrezz }
+/// addrezz! { git@gitlab.com:racheedevel/addrezz }
 /// ```
+///
+/// **Note**: If the URL includes the scheme, only the quoted form will parse, as `scheme://` will
+/// parse as a comment start before the macro could take effect.
 #[proc_macro]
 pub fn addrezz(input: TokenStream) -> TokenStream {
     let raw = extract_input(input);

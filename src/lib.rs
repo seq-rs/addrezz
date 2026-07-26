@@ -121,11 +121,14 @@
 //! Compile-time macros accept both string and token inputs (not quoted values), while runtime
 //! macros accept not just quoted strings, but also non-literals (variables, references).
 //!
+//! **Note**: If the URL includes the scheme, only the quoted form will parse, as `scheme://` will
+//! parse as a comment start before the macro could take effect.
+//!
 //! ```
 //! use addrezz::{addrezz, addrezz_vec};
 //!
 //! let a = addrezz!("ssh://git@github.com/rust-lang/rust");
-//! let b = addrezz! { ssh://git@github.com/rust-lang/rust };
+//! let b = addrezz! { git@github.com:rust-lang/rust };
 //!
 //! assert_eq!(a, b);
 //!
