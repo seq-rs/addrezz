@@ -258,7 +258,7 @@
 //! ```rust
 //! use addrezz::Addr;
 //!
-//! # async fn run(pool: sqlx::Pool) -> Result<(), sqlx::Error> {
+//! # async fn run(pool: sqlx::PgPool) -> Result<(), sqlx::Error> {
 //! let endpoint = Addr::parse("https://hooks.example.com/incoming").unwrap();
 //!
 //! sqlx::query("INSERT INTO webhooks (url) VALUES ($1)")
