@@ -255,7 +255,7 @@
 //! ```rust
 //! use addrezz::Addr;
 //!
-//! # async fn run(pool: sqlx::PgPool) -> Result<(), sqlx::Error> {
+//! # async fn run(pool: sqlx::Pool) -> Result<(), sqlx::Error> {
 //! let endpoint = Addr::parse("https://hooks.example.com/incoming").unwrap();
 //!
 //! sqlx::query("INSERT INTO webhooks (url) VALUES ($1)")
@@ -278,6 +278,10 @@ pub use addrezz_core::{addr, try_addr};
 
 #[cfg(feature = "macros")]
 pub use addrezz_macros::{addrezz, addrezz_vec};
+
+/// Path the proc macros expand to. Not part of the public API.
+#[doc(hidden)]
+pub use addrezz_core as __private;
 
 #[cfg(feature = "whois")]
 pub use addrezz_core::{WhoisError, WhoisResponse};

@@ -31,16 +31,9 @@ pub fn addrezz(input: TokenStream) -> TokenStream {
 /// Returns `[Addr; N]`.
 #[proc_macro]
 pub fn addrezz_vec(input: TokenStream) -> TokenStream {
-    let raw = TokenStream::to_string(&input);
-    let parts: Vec<&str> = if raw.contains(';') {
-        raw.split(';').collect()
-    } else {
-        raw.split(',').collect()
-    };
-
     let mut out = Vec::new();
-    for part in parts {
-        let cleaned = clean_tokens(part);
+    for part in split_list(input.into()) {
+        let cleaned = extract_from(part);
         if cleaned.is_empty() {
             continue;
         }
@@ -56,7 +49,7 @@ pub fn addrezz_vec(input: TokenStream) -> TokenStream {
     let n = out.len();
     let expanded = quote! {
         {
-            let __arr: [::addrezz_core::Addr; #n] = [ #( #out ),* ];
+            let __arr: [::addrezz::__private::Addr; #n] = [ #( #out ),* ];
             __arr
         }
     };
@@ -64,7 +57,11 @@ pub fn addrezz_vec(input: TokenStream) -> TokenStream {
 }
 
 fn extract_input(input: TokenStream) -> String {
-    let ts: proc_macro2::TokenStream = input.into();
+    extract_from(input.into())
+}
+
+/// Take the address out of one input item, quoted or bare tokens.
+fn extract_from(ts: proc_macro2::TokenStream) -> String {
     let trees: Vec<_> = ts.clone().into_iter().collect();
     if trees.len() == 1 {
         if let proc_macro2::TokenTree::Literal(lit) = &trees[0] {
@@ -74,6 +71,29 @@ fn extract_input(input: TokenStream) -> String {
         }
     }
     clean_tokens(&ts.to_string())
+}
+
+/// Split a comma- or semicolon-separated list into its items.
+fn split_list(ts: proc_macro2::TokenStream) -> Vec<proc_macro2::TokenStream> {
+    let mut items = Vec::new();
+    let mut current: Vec<proc_macro2::TokenTree> = Vec::new();
+    for tt in ts {
+        let is_separator = matches!(
+            &tt,
+            proc_macro2::TokenTree::Punct(p) if p.as_char() == ',' || p.as_char() == ';'
+        );
+        if is_separator {
+            if !current.is_empty() {
+                items.push(current.drain(..).collect());
+            }
+        } else {
+            current.push(tt);
+        }
+    }
+    if !current.is_empty() {
+        items.push(current.into_iter().collect());
+    }
+    items
 }
 
 fn clean_tokens(s: &str) -> String {
@@ -109,7 +129,7 @@ fn emit_addr_expr(a: &Addr) -> proc_macro2::TokenStream {
     };
 
     quote! {
-        ::addrezz_core::Addr {
+        ::addrezz::__private::Addr {
             scheme: #scheme,
             userinfo: #userinfo,
             host: #host,
@@ -124,14 +144,14 @@ fn emit_addr_expr(a: &Addr) -> proc_macro2::TokenStream {
 fn emit_scheme(s: &Scheme) -> proc_macro2::TokenStream {
     match s {
         Scheme::Other(o) => {
-            quote!(::addrezz_core::Scheme::Other(::std::string::String::from(#o)))
+            quote!(::addrezz::__private::Scheme::Other(::std::string::String::from(#o)))
         }
         _ => {
             let ident = proc_macro2::Ident::new(
                 scheme_variant_name(s),
                 proc_macro2::Span::call_site(),
             );
-            quote!(::addrezz_core::Scheme::#ident)
+            quote!(::addrezz::__private::Scheme::#ident)
         }
     }
 }
@@ -211,7 +231,7 @@ fn emit_userinfo(ui: Option<&Userinfo>) -> proc_macro2::TokenStream {
                 None => quote!(::core::option::Option::None),
             };
             quote! {
-                ::core::option::Option::Some(::addrezz_core::Userinfo {
+                ::core::option::Option::Some(::addrezz::__private::Userinfo {
                     username: ::std::string::String::from(#user),
                     password: #pass,
                 })
@@ -223,13 +243,13 @@ fn emit_userinfo(ui: Option<&Userinfo>) -> proc_macro2::TokenStream {
 fn emit_host(h: &Host) -> proc_macro2::TokenStream {
     match h {
         Host::Domain(d) => {
-            quote!(::addrezz_core::Host::Domain(::std::string::String::from(#d)))
+            quote!(::addrezz::__private::Host::Domain(::std::string::String::from(#d)))
         }
         Host::Ipv4(ip) => {
             let o = ip.octets();
             let (a, b, c, d) = (o[0], o[1], o[2], o[3]);
             quote! {
-                ::addrezz_core::Host::Ipv4(::std::net::Ipv4Addr::new(#a, #b, #c, #d))
+                ::addrezz::__private::Host::Ipv4(::std::net::Ipv4Addr::new(#a, #b, #c, #d))
             }
         }
         Host::Ipv6(ip) => {
@@ -237,7 +257,7 @@ fn emit_host(h: &Host) -> proc_macro2::TokenStream {
             let (s0, s1, s2, s3, s4, s5, s6, s7) =
                 (s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]);
             quote! {
-                ::addrezz_core::Host::Ipv6(::std::net::Ipv6Addr::new(
+                ::addrezz::__private::Host::Ipv6(::std::net::Ipv6Addr::new(
                     #s0, #s1, #s2, #s3, #s4, #s5, #s6, #s7
                 ))
             }
